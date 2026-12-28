@@ -2,6 +2,7 @@ package com.example.slate.ui.notes
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -16,15 +17,21 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.slate.data.Note
+import com.example.slate.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -34,7 +41,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun NotesHome(notes: List<Note>, query: String, isLoading: Boolean = false,
     onQueryChange: (String) -> Unit, onOpen: (String) -> Unit, onNew: () -> Unit,
-    onDelete: (Set<String>) -> Unit) {
+    onDelete: (Set<String>) -> Unit, onOpenFile: () -> Unit = {}, onSettings: () -> Unit = {}) {
     var selectedIds by rememberSaveable(stateSaver = listSaver<List<String>, String>(
         save = { it }, restore = { it })) { mutableStateOf(emptyList<String>()) }
     var confirm by rememberSaveable { mutableStateOf(false) }
@@ -66,13 +73,17 @@ fun NotesHome(notes: List<Note>, query: String, isLoading: Boolean = false,
         } else {
             TopAppBar(title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(38.dp).background(MaterialTheme.colorScheme.primaryContainer,
+                    Box(Modifier.size(38.dp).clipToBounds().background(Color(0xFF49358B),
                         RectangleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Image(painterResource(R.drawable.ic_launcher_foreground), null,
+                            Modifier.requiredSize(64.dp), contentScale = ContentScale.Fit)
                     }
                     Spacer(Modifier.width(12.dp))
                     Text("Slate", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                 }
+            }, actions = {
+                TextButton(onClick = onOpenFile) { Text("Open file") }
+                IconButton(onClick = onSettings) { Icon(Icons.Default.Settings, contentDescription = "Settings") }
             })
         }
     }, floatingActionButton = {

@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -26,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -44,10 +48,12 @@ fun NoteEditor(
     canDelete: Boolean,
     onTitleChange: (String) -> Unit,
     onBodyChange: (String) -> Unit,
+    onEnableMarkdown: () -> Unit,
     onBack: () -> Unit,
     onDelete: () -> Unit
 ) {
     var confirmDelete by remember { mutableStateOf(false) }
+    var preview by rememberSaveable(note.id) { mutableStateOf(note.isMarkdown) }
     val bodyFocus = remember { FocusRequester() }
     val fieldColors = TextFieldDefaults.colors(
         focusedContainerColor = Color.Transparent,
@@ -74,6 +80,10 @@ fun NoteEditor(
                     }
                 },
                 actions = {
+                    TextButton(onClick = {
+                        if (!preview) onEnableMarkdown()
+                        preview = !preview
+                    }) { Text(if (preview) "Edit" else "Preview") }
                     if (canDelete) {
                         IconButton(onClick = { confirmDelete = true }) {
                             Icon(Icons.Default.Delete, contentDescription = "Delete note")
@@ -96,15 +106,25 @@ fun NoteEditor(
                 keyboardActions = KeyboardActions(onNext = { bodyFocus.requestFocus() }),
                 colors = fieldColors
             )
-            TextField(
-                value = note.body,
-                onValueChange = onBodyChange,
-                modifier = Modifier.fillMaxWidth().weight(1f).focusRequester(bodyFocus),
-                placeholder = { Text("Start writing…", style = MaterialTheme.typography.bodyLarge) },
-                textStyle = MaterialTheme.typography.bodyLarge,
-                shape = RectangleShape,
-                colors = fieldColors
-            )
+            if (preview) {
+                Column(
+                    Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (note.body.isBlank()) Text("Nothing to preview yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else MarkdownContent(note.body)
+                }
+            } else {
+                TextField(
+                    value = note.body,
+                    onValueChange = onBodyChange,
+                    modifier = Modifier.fillMaxWidth().weight(1f).focusRequester(bodyFocus),
+                    placeholder = { Text("Start writing…", style = MaterialTheme.typography.bodyLarge) },
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    shape = RectangleShape,
+                    colors = fieldColors
+                )
+            }
         }
     }
 

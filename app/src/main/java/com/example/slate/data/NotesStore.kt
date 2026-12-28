@@ -16,7 +16,8 @@ class NotesStore(context: Context) {
                 id = record.getString("id"),
                 title = record.optString("title"),
                 body = record.optString("body"),
-                updatedAt = record.optLong("updatedAt")
+                updatedAt = record.optLong("updatedAt"),
+                isMarkdown = record.optBoolean("isMarkdown", false)
             )
         }
     }
@@ -28,7 +29,8 @@ class NotesStore(context: Context) {
                 .put("id", note.id)
                 .put("title", note.title)
                 .put("body", note.body)
-                .put("updatedAt", note.updatedAt))
+                .put("updatedAt", note.updatedAt)
+                .put("isMarkdown", note.isMarkdown))
         }
         preferences.edit { putString("notes", records.toString()) }
     }

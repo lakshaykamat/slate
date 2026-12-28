@@ -1,18 +1,36 @@
 package com.example.slate.ui.notes
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.slate.data.Note
 import com.example.slate.data.NotesStore
+import com.example.slate.data.TextDocuments
+import com.example.slate.ui.theme.ThemeMode
+import com.example.slate.ui.theme.ThemePreferences
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class NotesViewModel(private val store: NotesStore) : ViewModel() {
+class NotesViewModel(private val store: NotesStore, private val themePreferences: ThemePreferences) : ViewModel() {
+    var themeMode by mutableStateOf(themePreferences.load())
+        private set
+
+    fun setTheme(mode: ThemeMode) {
+        themeMode = mode
+        themePreferences.save(mode)
+    }
     var notes by mutableStateOf(store.load())
         private set
     var query by mutableStateOf("")
         private set
     var editingNote by mutableStateOf<Note?>(null)
+        private set
+    var openError by mutableStateOf<String?>(null)
         private set
 
     val visibleNotes: List<Note>
@@ -33,6 +51,33 @@ class NotesViewModel(private val store: NotesStore) : ViewModel() {
         editingNote = Note()
     }
 
+    fun importNote(title: String, body: String, isMarkdown: Boolean) {
+        val note = Note(title = title, body = body, isMarkdown = isMarkdown)
+        saveNotes(listOf(note))
+        editingNote = note
+    }
+
+    fun openDocument(context: Context, uri: Uri, mime: String? = null) {
+        viewModelScope.launch {
+            try {
+                val document = withContext(Dispatchers.IO) { TextDocuments.read(context.applicationContext, uri, mime) }
+                importNote(document.title, document.body, document.isMarkdown)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                reportOpenError(error.message ?: "Could not open this file.")
+            }
+        }
+    }
+
+    fun reportOpenError(message: String) {
+        openError = message
+    }
+
+    fun clearOpenError() {
+        openError = null
+    }
+
     fun closeNote() {
         editingNote = null
     }
@@ -43,6 +88,10 @@ class NotesViewModel(private val store: NotesStore) : ViewModel() {
 
     fun setBody(body: String) {
         editingNote?.let { update(it.copy(body = body)) }
+    }
+
+    fun enableMarkdown() {
+        editingNote?.let { if (!it.isMarkdown) update(it.copy(isMarkdown = true)) }
     }
 
     private fun update(note: Note) {
