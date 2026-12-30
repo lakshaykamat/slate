@@ -1,6 +1,6 @@
 package com.example.slate.data
 
-import com.example.slate.ui.theme.ThemeMode
+import com.example.slate.domain.settings.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

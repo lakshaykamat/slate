@@ -4,16 +4,20 @@ A minimal Android notes app built with Kotlin, Jetpack Compose, and Material 3.
 
 ## Features
 
-- Edit notes as text and switch to a CommonMark preview.
-- Open text and Markdown files from the file picker or Android's Open with menu. Files are imported as local notes, and edits stay in Slate.
+- Edit Markdown with Obsidian-style inline formatting, or open the full CommonMark preview.
+- Import text and Markdown files from Settings, the file picker, or Android's Open with menu.
+- Open CSV files in a scrollable table with columns and rows.
+- Open, zoom, and share PDFs in Slate's built-in viewer; keep local copies in the Saved PDFs list for quick reopening.
+- Export all notes to a JSON backup and restore Slate backups from Settings.
 - Choose System default, Light, or Dark in Settings. The choice is saved on the device.
 - The launcher uses a custom adaptive icon with a themed monochrome variant.
 
 ## Structure
 
-- `data/` contains the note model and local storage.
-- `ui/notes/` contains the screens and ViewModel.
-- `ui/theme/` contains the Material 3 theme.
+- `domain/` contains app models, note use cases, and theme choices.
+- `data/` contains storage, document import/export, PDF rendering, and settings persistence.
+- `presentation/notes/` contains the ViewModel that connects domain operations to screen state.
+- `ui/` contains Compose screens and the Material 3 theme.
 
 ## Build and test
 
